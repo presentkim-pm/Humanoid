@@ -1,0 +1,30 @@
+{
+  "name": "presentkim/humanoid",
+  "description": "A plugin that adds humanoid (player-looking) entities to axolotl-pm/PocketMine-MP",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": "^8.4",
+    "presentkim/humanoid-trait": "^2.0"
+  },
+  "require-dev": {
+    "axolotl-pm/pocketmine-mp": "^5.51",
+    "phpunit/phpunit": "^12.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "kim\\present\\humanoid\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "kim\\present\\humanoid\\tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}
