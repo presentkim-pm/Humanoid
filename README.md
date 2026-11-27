@@ -1,55 +1,161 @@
-# <img src="https://rawgit.com/PresentKim/SVG-files/master/plugin-icons/humanoid.svg" height="50" width="50"> Humanoid  
-__A plugin for [PMMP](https://pmmp.io) :: Add humanoid entity!__  
-  
-[![license](https://img.shields.io/github/license/organization/Humanoid.svg?label=License)](https://github.com/organization/Humanoid/blob/master/LICENSE)
-[![release](https://img.shields.io/github/release/organization/Humanoid.svg?label=Release)](https://github.com/organization/Humanoid/releases/latest)
-[![download](https://img.shields.io/github/downloads/organization/Humanoid/total.svg?label=Download)](https://github.com/organization/Humanoid/releases/latest)
-[![Build status](https://ci.appveyor.com/api/projects/status/xd18ryl4li9rc11m/branch/master?svg=true)](https://ci.appveyor.com/project/PresentKim/humanoid-pmmp/branch/master)
-  
-## What is this?   
-A plugin add humanoid entity for PocketMine-MP
+<!-- PROJECT BADGES -->
+<div align="center">
 
-## Command
-Main command : `/humanoid <add | set | remove | copy | cancel>`
+![Version][version-badge]
+[![Stars][stars-badge]][stars-url]
+[![License][license-badge]][license-url]
 
-| subcommand | arguments              | description                 |
-| ---------- | ---------------------- | --------------------------- |
-| Add        | \[name\]               | Add humanoid                |
-| Set        | \<data name\> \[data\] | Change humanoid's data      |
-| Remove     |                        | Remove humanoid             |
-| Copy       |                        | Copy humanoid               |
-| Cancel     |                        | Cancel act                  |
+</div>
 
 
+<!-- PROJECT LOGO -->
+<br />
+<div align="center">
+  <h3>Humanoid</h3>
+  <p align="center">
+    Add humanoid (player-looking) entities to your Minecraft Bedrock world, and edit them in game.
+
+[Contact to me][author-discord] · [Report a bug][issues-url] · [Request a feature][issues-url]
+
+  </p>
+</div>
 
 
-## Permission
-| permission             | default  | description          |
-| ---------------------- | -------- | -------------------- |
-| humanoid.cmd           | OP       | main command         |
-|                        |          |                      |
-| humanoid.cmd.add       | OP       | add subcommand       |
-| humanoid.cmd.set       | OP       | set  subcommand      |
-| humanoid.cmd.remove    | OP       | remove subcommand    |
-| humanoid.cmd.copy      | OP       | copy subcommand      |
-| humanoid.cmd.cancel    | OP       | cancel subcommand    |
+<!-- ABOUT THE PROJECT -->
 
+### Overview
 
+- **What it does**
+  - Adds a humanoid entity : a fixed, invulnerable entity that looks like a player, with a skin, a name tag,
+    a held item, armors, a scale and a sneaking pose.
+  - Humanoids are saved with the world and are created and edited with the `/humanoid` command, by touching them.
+- **How it works**
+  - `/humanoid add` and `/humanoid set <data name>` register an *act* for you, and the act is done by your next
+    click : touching a block (or the air) to place a humanoid, or touching a humanoid to change it.
+  - `/humanoid cancel` drops the act.
+- **Built on**
+  - [humanoid-trait](https://github.com/presentkim-pm/humanoid-trait), which makes a plain entity look like a player.
 
+---
 
-## \<data name\> list
-ex)  `/humanoid Set List 2`
+### Installation & Requirements
 
-| name       | arguments                                           | description                     |
-| ---------- | --------------------------------------------------- | ------------------------------- |
-| List       | \[page\]                                            | Show data name list             |
-| Name       | \[name\]                                            | Change humanoid's name          |
-| Rotation   | \<yaw\> \<pitch\>                                   | Change humanoid's yaw and pitch |
-| Item       | \[item id\]                                         | Change humanoid's held item     |
-| Armor      | \[item id\]                                         | Change humanoid's Armor         |
-| Skin       | \[player name\]                                     | Change humanoid's skin data     |
-| Cape       | \[player name\]                                     | Change humanoid's cape data     |
-| Geometry   | \[geometry name\]                                   | Change humanoid's geometry name |
-| Sneak      |                                                     | Toggle humanoid's sneaking      |
-| Position   | \<player name\> or \<x\> \<y\> \<z\> \[world name\] | Change humanoid's position      |
-| Scale      | \<scale percent\>                                   | Change humanoid's scale         |
+- **Server**
+  - [axolotl-pm/PocketMine-MP](https://github.com/axolotl-pm/PocketMine-MP) `5.51` or higher (`plugin.yml` `api: [5.51.0]`),
+    which uses BedrockProtocol 64 (Bedrock `1.26.60`).
+  - PHP `8.4` or higher.
+- **Installation**
+  - Download `Humanoid.phar` from [GitHub Releases][releases-url] and place it into your server's `plugins` directory.
+  - Restart the server; the plugin will load automatically according to `plugin.yml`.
+- **Old versions**
+  - The versions for PocketMine-MP API 3 / 4 are kept on the
+    [`legacy/pmmp-5.44`](https://github.com/presentkim-pm/Humanoid/tree/legacy/pmmp-5.44) branch.
+  - The GeometryAPI soft dependency is not supported any more, see [Geometry](#geometry).
+- **Development**
+  - `composer install` then `composer test` runs the PHPUnit tests.
+
+---
+
+### Commands
+
+Main command : `/humanoid <add | set | remove | copy | cancel>` (alias `/hm`)
+
+| subcommand | arguments            | description                                    |
+|------------|----------------------|------------------------------------------------|
+| `add`      | `[name]`             | Add a humanoid (the name defaults to yours)    |
+| `set`      | `<data name> [data]` | Change a data of a humanoid                    |
+| `remove`   |                      | Remove a humanoid                              |
+| `copy`     |                      | Copy a humanoid, then touch to paste it        |
+| `cancel`   |                      | Cancel the act                                 |
+
+`add` and `copy` place the humanoid where you touch : on the touched block, or at your position when you touch the air.
+`set`, `remove` and `copy` ask you to touch (punch or interact with) the humanoid.
+
+#### `<data name>` list
+
+ex) `/humanoid set list 2`
+
+| name       | arguments                                         | description                                    |
+|------------|---------------------------------------------------|------------------------------------------------|
+| `list`     | `[page]`                                          | Show the data name list                        |
+| `name`     | `[name]`                                          | Change the name                                |
+| `rotation` | `<yaw> <pitch>`                                   | Change the yaw and pitch (`*`: your rotation)  |
+| `item`     | `[item name]`                                     | Change the held item (default: your item)      |
+| `armor`    | `[item name]`                                     | Wear an armor, or take it off if it is worn    |
+| `skin`     | `[player name]`                                   | Change the skin (default: your skin)           |
+| `cape`     | `[player name]`                                   | Change the cape (default: your cape)           |
+| `geometry` | `[geometry name]`                                 | Change the geometry (default: your geometry)   |
+| `sneak`    |                                                   | Toggle sneaking                                |
+| `position` | `<player name>` or `<x> <y> <z> [world name]`     | Move (default: your position)                  |
+| `scale`    | `<scale percent>`                                 | Change the scale (`10` or more)                |
+
+Items are given by name, like `diamond_sword` or `minecraft:diamond_sword`. `*` means the default.
+
+#### Geometry
+
+GeometryAPI is not supported any more, so the geometry data is not looked up by name :
+
+- `set geometry` (or `set geometry *`) takes the geometry name **and the geometry data** from your own skin,
+  so a custom model works.
+- `set geometry <name>` keeps the humanoid's geometry data if it defines that geometry, and uses no data otherwise,
+  which works for the geometries built in the client, like `geometry.humanoid.custom` and `geometry.humanoid.customSlim`.
+
+---
+
+### Permissions
+
+| permission            | default | description          |
+|-----------------------|---------|----------------------|
+| `humanoid.cmd`        | OP      | main command         |
+| `humanoid.cmd.add`    | OP      | `add` subcommand     |
+| `humanoid.cmd.set`    | OP      | `set` subcommand     |
+| `humanoid.cmd.remove` | OP      | `remove` subcommand  |
+| `humanoid.cmd.copy`   | OP      | `copy` subcommand    |
+| `humanoid.cmd.cancel` | OP      | `cancel` subcommand  |
+
+---
+
+### Configuration
+
+`plugin_data/Humanoid/lang.yml` holds every command name, alias, usage and message. It is created on the first start
+from the language of the server (`eng` or `kor`), and can be edited freely, for example to rename a command or to
+translate it. A key that is missing from it falls back to the bundled English text.
+
+---
+
+### For developers
+
+```php
+use kim\present\humanoid\entity\Humanoid;
+use kim\present\humanoid\event\PlayerClickHumanoidEvent;
+
+// spawn a humanoid with the skin of a player
+$humanoid = Humanoid::spawn($player->getLocation(), $player->getSkin(), "Guide");
+$humanoid->getInventory()->setHeldItem(VanillaItems::DIAMOND_SWORD());
+$humanoid->setScale(1.5);
+
+// PlayerClickHumanoidEvent is called when a player punches or interacts with a humanoid
+public function onClick(PlayerClickHumanoidEvent $event) : void{
+    if($event->getAction() === PlayerClickHumanoidEvent::RIGHT_CLICK){
+        $event->getPlayer()->sendMessage("Hello, I am " . $event->getHumanoid()->getNameTag());
+    }
+}
+```
+
+---
+
+[author-discord]: https://discordapp.com/users/345772340279508993
+
+[version-badge]: https://img.shields.io/github/v/release/presentkim-pm/Humanoid?display_name=tag&style=for-the-badge&label=VERSION
+
+[stars-badge]: https://img.shields.io/github/stars/presentkim-pm/Humanoid.svg?style=for-the-badge
+
+[license-badge]: https://img.shields.io/github/license/presentkim-pm/Humanoid.svg?style=for-the-badge
+
+[stars-url]: https://github.com/presentkim-pm/Humanoid/stargazers
+
+[releases-url]: https://github.com/presentkim-pm/Humanoid/releases
+
+[issues-url]: https://github.com/presentkim-pm/Humanoid/issues
+
+[license-url]: https://github.com/presentkim-pm/Humanoid/blob/main/LICENSE
