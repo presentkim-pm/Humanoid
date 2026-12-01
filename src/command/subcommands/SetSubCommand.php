@@ -31,6 +31,7 @@ use kim\present\humanoid\command\subcommands\simple\SetArmorCommand;
 use kim\present\humanoid\command\subcommands\simple\SetCapeCommand;
 use kim\present\humanoid\command\subcommands\simple\SetGeometryCommand;
 use kim\present\humanoid\command\subcommands\simple\SetItemCommand;
+use kim\present\humanoid\command\subcommands\simple\SetLookCommand;
 use kim\present\humanoid\command\subcommands\simple\SetNameCommand;
 use kim\present\humanoid\command\subcommands\simple\SetPositionCommand;
 use kim\present\humanoid\command\subcommands\simple\SetRotationCommand;
@@ -63,6 +64,7 @@ class SetSubCommand extends SubCommand{
         self::addSubCommand(new SetSneakCommand());
         self::addSubCommand(new SetPositionCommand());
         self::addSubCommand(new SetScaleCommand());
+        self::addSubCommand(new SetLookCommand());
     }
 
     public static function addSubCommand(SimpleSubCommand $subCommand) : void{

@@ -77,6 +77,10 @@ command-humanoid-set-scale: "scale"
 command-humanoid-set-scale@usage: "/humanoid Set Scale <scale percent>"
 command-humanoid-set-scale@aliases: ["sc"]
 
+command-humanoid-set-look: "look"
+command-humanoid-set-look@usage: "/humanoid Set Look [range | off]"
+command-humanoid-set-look@aliases: ["lk"]
+
 command-humanoid-copy: "copy"
 command-humanoid-copy@usage: "/humanoid Copy"
 command-humanoid-copy@success: "Touch the humanoid to copy"
