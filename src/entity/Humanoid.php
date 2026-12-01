@@ -42,6 +42,7 @@ use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\convert\LegacySkinAdapter;
 use pocketmine\network\mcpe\NetworkBroadcastUtils;
+use pocketmine\network\mcpe\protocol\EmotePacket;
 use pocketmine\network\mcpe\protocol\MobArmorEquipmentPacket;
 use pocketmine\network\mcpe\protocol\MovePlayerPacket;
 use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
@@ -69,9 +70,12 @@ class Humanoid extends Entity{
     public const TAG_SNEAK = "Sneak";
     public const TAG_SCALE = "Scale";
     public const TAG_LOOK_RANGE = "LookRange";
+    public const TAG_EMOTE_ID = "EmoteId";
+    public const TAG_EMOTE_INTERVAL = "EmoteInterval";
 
     public const DEFAULT_SKIN_ID = "humanoid";
     public const DEFAULT_LOOK_RANGE = 8.0;
+    public const DEFAULT_EMOTE_INTERVAL = 200;
 
     /** The ticks between the checks of the nearby players to look at */
     private const LOOK_PERIOD = 2;
@@ -90,6 +94,12 @@ class Humanoid extends Entity{
      * @var array<int, array{float, float}>
      */
     private array $sentRotations = [];
+
+    /** The emote (uuid) that the humanoid plays repeatedly, empty to play no emote */
+    protected string $emoteId = "";
+    /** The ticks between the emotes */
+    protected int $emoteInterval = self::DEFAULT_EMOTE_INTERVAL;
+    private int $emoteCooldown = 0;
 
     public static function getNetworkTypeId() : string{
         return EntityIds::PLAYER;
@@ -163,6 +173,38 @@ class Humanoid extends Entity{
         $this->scheduleUpdate();
     }
 
+    public function getEmoteId() : string{
+        return $this->emoteId;
+    }
+
+    public function getEmoteInterval() : int{
+        return $this->emoteInterval;
+    }
+
+    /**
+     * Makes the humanoid play the emote repeatedly, empty to stop it
+     *
+     * @param int $interval the ticks between the emotes
+     */
+    public function setEmote(string $emoteId, int $interval = self::DEFAULT_EMOTE_INTERVAL) : void{
+        $this->emoteId = $emoteId;
+        $this->emoteInterval = max(1, $interval);
+        $this->emoteCooldown = 0;
+        $this->scheduleUpdate();
+    }
+
+    /** Plays the emote to the viewers once */
+    public function emote(string $emoteId) : void{
+        NetworkBroadcastUtils::broadcastPackets($this->hasSpawned, [EmotePacket::create(
+            $this->id,
+            $emoteId,
+            0,
+            "",
+            "",
+            EmotePacket::FLAG_SERVER | EmotePacket::FLAG_MUTE_ANNOUNCEMENT
+        )]);
+    }
+
     public function setNameTag(string $name) : void{
         parent::setNameTag($name);
         $this->scheduleUpdate();
@@ -180,6 +222,8 @@ class Humanoid extends Entity{
         $nbt->setByte(self::TAG_SNEAK, $this->sneaking ? 1 : 0);
         $nbt->setFloat(self::TAG_SCALE, $this->getScale());
         $nbt->setFloat(self::TAG_LOOK_RANGE, $this->lookRange);
+        $nbt->setString(self::TAG_EMOTE_ID, $this->emoteId);
+        $nbt->setInt(self::TAG_EMOTE_INTERVAL, $this->emoteInterval);
         return $nbt;
     }
 
@@ -241,9 +285,11 @@ class Humanoid extends Entity{
         }
 
         $this->lookRange = max(0.0, $nbt->getFloat(self::TAG_LOOK_RANGE, 0.0));
+        $this->emoteId = $nbt->getString(self::TAG_EMOTE_ID, "");
+        $this->emoteInterval = max(1, $nbt->getInt(self::TAG_EMOTE_INTERVAL, self::DEFAULT_EMOTE_INTERVAL));
     }
 
-    /** Keeps ticking while the humanoid looks at the players */
+    /** Keeps ticking while the humanoid looks at the players or plays an emote */
     public function onUpdate(int $currentTick) : bool{
         $hasUpdate = parent::onUpdate($currentTick);
         if($this->closed){
@@ -253,7 +299,11 @@ class Humanoid extends Entity{
         if($this->lookRange > 0.0 && $currentTick % self::LOOK_PERIOD === 0){
             $this->lookAtViewers();
         }
-        return $hasUpdate || $this->lookRange > 0.0;
+        if($this->emoteId !== "" && --$this->emoteCooldown <= 0){
+            $this->emoteCooldown = $this->emoteInterval;
+            $this->emote($this->emoteId);
+        }
+        return $hasUpdate || $this->lookRange > 0.0 || $this->emoteId !== "";
     }
 
     /**
