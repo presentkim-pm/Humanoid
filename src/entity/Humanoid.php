@@ -41,7 +41,9 @@ use pocketmine\item\Item;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\convert\LegacySkinAdapter;
+use pocketmine\network\mcpe\NetworkBroadcastUtils;
 use pocketmine\network\mcpe\protocol\MobArmorEquipmentPacket;
+use pocketmine\network\mcpe\protocol\MovePlayerPacket;
 use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataCollection;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataFlags;
@@ -66,12 +68,28 @@ class Humanoid extends Entity{
     public const TAG_GEOMETRY_DATA = "GeometryData";
     public const TAG_SNEAK = "Sneak";
     public const TAG_SCALE = "Scale";
+    public const TAG_LOOK_RANGE = "LookRange";
 
     public const DEFAULT_SKIN_ID = "humanoid";
+    public const DEFAULT_LOOK_RANGE = 8.0;
+
+    /** The ticks between the checks of the nearby players to look at */
+    private const LOOK_PERIOD = 2;
+    /** A rotation that changes less than this (in degrees) is not sent again */
+    private const LOOK_THRESHOLD = 1.0;
 
     protected Skin $skin;
     protected HumanoidInventory $inventory;
     protected bool $sneaking = false;
+
+    /** The range (in blocks) in which the humanoid looks at the players, 0 to not look at them */
+    protected float $lookRange = 0.0;
+    /**
+     * The rotation each viewer sees now, [yaw, pitch] by the player's entity id
+     *
+     * @var array<int, array{float, float}>
+     */
+    private array $sentRotations = [];
 
     public static function getNetworkTypeId() : string{
         return EntityIds::PLAYER;
@@ -132,6 +150,19 @@ class Humanoid extends Entity{
         }
     }
 
+    public function getLookRange() : float{
+        return $this->lookRange;
+    }
+
+    /** Makes the humanoid look at the nearest player in the range (in blocks) to each viewer, 0 to stop it */
+    public function setLookRange(float $range) : void{
+        $this->lookRange = max(0.0, $range);
+        if($this->lookRange <= 0.0){
+            $this->resetLook();
+        }
+        $this->scheduleUpdate();
+    }
+
     public function setNameTag(string $name) : void{
         parent::setNameTag($name);
         $this->scheduleUpdate();
@@ -148,6 +179,7 @@ class Humanoid extends Entity{
         $nbt->setTag(self::TAG_SKIN, self::skinToNbt($this->skin));
         $nbt->setByte(self::TAG_SNEAK, $this->sneaking ? 1 : 0);
         $nbt->setFloat(self::TAG_SCALE, $this->getScale());
+        $nbt->setFloat(self::TAG_LOOK_RANGE, $this->lookRange);
         return $nbt;
     }
 
@@ -207,6 +239,80 @@ class Humanoid extends Entity{
         if($scale > 0 && $scale !== 1.0){
             $this->setScale($scale);
         }
+
+        $this->lookRange = max(0.0, $nbt->getFloat(self::TAG_LOOK_RANGE, 0.0));
+    }
+
+    /** Keeps ticking while the humanoid looks at the players */
+    public function onUpdate(int $currentTick) : bool{
+        $hasUpdate = parent::onUpdate($currentTick);
+        if($this->closed){
+            return false;
+        }
+
+        if($this->lookRange > 0.0 && $currentTick % self::LOOK_PERIOD === 0){
+            $this->lookAtViewers();
+        }
+        return $hasUpdate || $this->lookRange > 0.0;
+    }
+
+    /**
+     * Turns the head of the humanoid to each viewer in the range, only for that viewer,
+     * so the saved rotation does not change and every viewer sees it looking at themselves.
+     */
+    private function lookAtViewers() : void{
+        $eyeY = $this->location->y + $this->getEyeHeight();
+        foreach($this->hasSpawned as $player){
+            $eye = $player->getEyePos();
+            $dx = $eye->x - $this->location->x;
+            $dz = $eye->z - $this->location->z;
+            $dy = $eye->y - $eyeY;
+            if($player->getWorld() === $this->getWorld() && $dx ** 2 + $dy ** 2 + $dz ** 2 <= $this->lookRange ** 2){
+                $yaw = fmod(atan2($dz, $dx) / M_PI * 180 - 90 + 360, 360);
+                $pitch = -atan2($dy, sqrt($dx ** 2 + $dz ** 2)) / M_PI * 180;
+            }else{
+                $yaw = $this->location->yaw;
+                $pitch = $this->location->pitch;
+            }
+            $this->sendRotation($player, $yaw, $pitch);
+        }
+    }
+
+    /** Sends the saved rotation to the viewers that saw the humanoid looking at them */
+    private function resetLook() : void{
+        foreach($this->hasSpawned as $player){
+            $this->sendRotation($player, $this->location->yaw, $this->location->pitch);
+        }
+        $this->sentRotations = [];
+    }
+
+    private function sendRotation(Player $player, float $yaw, float $pitch) : void{
+        $id = $player->getId();
+        [$sentYaw, $sentPitch] = $this->sentRotations[$id] ?? [$this->location->yaw, $this->location->pitch];
+        $yawDiff = abs(fmod($yaw - $sentYaw + 540, 360) - 180);
+        if($yawDiff < self::LOOK_THRESHOLD && abs($pitch - $sentPitch) < self::LOOK_THRESHOLD){
+            return;
+        }
+        $this->sentRotations[$id] = [$yaw, $pitch];
+        if(!$player->isConnected()){
+            return;
+        }
+        $player->getNetworkSession()->sendDataPacket(MovePlayerPacket::simple(
+            $this->id,
+            $this->getOffsetPosition($this->location),
+            $pitch,
+            $yaw,
+            $yaw,
+            MovePlayerPacket::MODE_NORMAL,
+            $this->onGround,
+            0,
+            0
+        ));
+    }
+
+    public function despawnFrom(Player $player, bool $send = true) : void{
+        unset($this->sentRotations[$player->getId()]);
+        parent::despawnFrom($player, $send);
     }
 
     private function onInventoryChange() : void{
@@ -275,8 +381,14 @@ class Humanoid extends Entity{
     protected function move(float $dx, float $dy, float $dz) : void{
     }
 
+    public function setRotation(float $yaw, float $pitch) : void{
+        parent::setRotation($yaw, $pitch);
+        $this->sentRotations = []; // the move packet sends the new rotation to every viewer
+    }
+
     public function teleport(Vector3 $pos, ?float $yaw = null, ?float $pitch = null) : bool{
         if(parent::teleport($pos, $yaw, $pitch)){
+            $this->sentRotations = [];
             $this->spawnToAll(); // spawns it to the players of the new world
             return true;
         }
