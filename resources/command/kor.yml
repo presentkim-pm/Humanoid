@@ -1,0 +1,80 @@
+# Humanoid의 명령어 설정 (command.yml)
+# 명령어, 하위 명령어, "set"의 데이터 이름의 이름, 별칭, 기본 권한을 바꿀 수 있습니다.
+# permission 은 true | false | op | notop 중 하나입니다.
+# 이 파일을 지우면 기본값으로 다시 만들어집니다.
+
+humanoid:
+  name: "humanoid"
+  permission: "op"
+  aliases: ["hm"]
+
+  children:
+    add:
+      name: "add"
+      aliases: ["a"]
+      permission: "op"
+    set:
+      name: "set"
+      aliases: ["s"]
+      permission: "op"
+      # "set"의 데이터 이름 (이름과 별칭은 바꿀 수 있고, 권한은 humanoid.cmd.set 입니다)
+      children:
+        list:
+          name: "list"
+          aliases: ["l"]
+        name:
+          name: "name"
+          aliases: ["n"]
+        rotation:
+          name: "rotation"
+          aliases: ["r"]
+        item:
+          name: "item"
+          aliases: ["i"]
+        armor:
+          name: "armor"
+          aliases: ["a"]
+        skin:
+          name: "skin"
+          aliases: ["s"]
+        cape:
+          name: "cape"
+          aliases: ["c"]
+        geometry:
+          name: "geometry"
+          aliases: ["g"]
+        sneak:
+          name: "sneak"
+          aliases: ["sn"]
+        position:
+          name: "position"
+          aliases: ["p", "pos"]
+        scale:
+          name: "scale"
+          aliases: ["sc"]
+        look:
+          name: "look"
+          aliases: ["lk"]
+        emote:
+          name: "emote"
+          aliases: ["e"]
+    remove:
+      name: "remove"
+      aliases: ["r"]
+      permission: "op"
+    copy:
+      name: "copy"
+      aliases: ["cp"]
+      permission: "op"
+    cancel:
+      name: "cancel"
+      aliases: ["c"]
+      permission: "op"
+    list:
+      name: "list"
+      aliases: ["ls"]
+      permission: "op"
+    tp:
+      name: "tp"
+      aliases: ["teleport"]
+      permission: "op"

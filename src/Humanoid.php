@@ -1,59 +1,60 @@
 <?php
 
-/**
- *  ____                           _   _  ___
- * |  _ \ _ __ ___  ___  ___ _ __ | |_| |/ (_)_ __ ___
- * | |_) | '__/ _ \/ __|/ _ \ '_ \| __| ' /| | '_ ` _ \
- * |  __/| | |  __/\__ \  __/ | | | |_| . \| | | | | | |
- * |_|   |_|  \___||___/\___|_| |_|\__|_|\_\_|_| |_| |_|
+/*
+ *
+ *  ____  _             _         _____
+ * | __ )| |_   _  __ _(_)_ __   |_   _|__  __ _ _ __ ___
+ * |  _ \| | | | |/ _` | | '_ \    | |/ _ \/ _` | '_ ` _ \
+ * | |_) | | |_| | (_| | | | | |   | |  __/ (_| | | | | | |
+ * |____/|_|\__,_|\__, |_|_| |_|   |_|\___|\__,_|_| |_| |_|
+ *                |___/
  *
  * This program is free software: you can redistribute it and/or modify
- * it under the terms of the MIT License. see <https://opensource.org/licenses/MIT>.
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
  *
- * @author       PresentKim (debe3721@gmail.com)
- * @link         https://github.com/PresentKim
- * @license      https://opensource.org/licenses/MIT MIT License
+ * @author  Blugin team
+ * @link    https://github.com/Blugin
+ * @license https://www.gnu.org/licenses/lgpl-3.0 LGPL-3.0 License
  *
  *   (\ /)
  *  ( . .) ♥
  *  c(")(")
- *
- * @noinspection PhpUnused
  */
-
 declare(strict_types=1);
 
 namespace kim\present\humanoid;
 
 use kim\present\humanoid\act\PlayerAct;
-use kim\present\humanoid\command\PoolCommand;
-use kim\present\humanoid\command\subcommands\AddSubCommand;
-use kim\present\humanoid\command\subcommands\CancelSubCommand;
-use kim\present\humanoid\command\subcommands\CopySubCommand;
-use kim\present\humanoid\command\subcommands\ListSubCommand;
-use kim\present\humanoid\command\subcommands\RemoveSubCommand;
-use kim\present\humanoid\command\subcommands\SetSubCommand;
-use kim\present\humanoid\command\subcommands\TeleportSubCommand;
+use kim\present\humanoid\command\DynamicEnums;
+use kim\present\humanoid\command\HumanoidCommand;
+use kim\present\humanoid\config\PluginConfig;
 use kim\present\humanoid\entity\Humanoid as HumanoidEntity;
+use kim\present\humanoid\feedback\Feedback;
 use kim\present\humanoid\listener\PlayerEventListener;
-use kim\present\humanoid\util\Translation;
+use kim\present\humanoid\task\ActHintTask;
+use kim\present\lib\command\BaseCommandTrait;
+use kim\present\lib\command\completion\CompletionRegistry;
+use kim\present\lib\command\translator\ClosureMessageTranslator;
+use kim\present\lib\command\translator\MessageTranslator;
+use kim\present\lib\command\translator\MessageTranslatorHolder;
+use kim\present\libmultilingual\traits\MultilingualPluginTrait;
+use pocketmine\command\CommandSender;
 use pocketmine\entity\EntityDataHelper;
 use pocketmine\entity\EntityFactory;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\plugin\PluginBase;
 use pocketmine\world\World;
-use function dirname;
-use function fclose;
 use function file_exists;
-use function file_get_contents;
-use function file_put_contents;
-use function is_dir;
-use function is_string;
-use function mkdir;
-use function stream_get_contents;
+use function rename;
 
-class Humanoid extends PluginBase{
-    public static string $prefix = "";
+class Humanoid extends PluginBase implements MessageTranslatorHolder{
+    use MultilingualPluginTrait;
+    use BaseCommandTrait;
+
+    /** The ticks between the hints on the action bar, it must be shorter than the time the client shows a message */
+    private const HINT_PERIOD = 20;
 
     private static ?Humanoid $instance = null;
 
@@ -61,7 +62,9 @@ class Humanoid extends PluginBase{
         return self::$instance ?? throw new \LogicException("Humanoid is not loaded");
     }
 
-    private PoolCommand $poolCommand;
+    private PluginConfig $pluginConfig;
+    private Feedback $feedback;
+    private DynamicEnums $enums;
 
     protected function onLoad() : void{
         self::$instance = $this;
@@ -72,78 +75,67 @@ class Humanoid extends PluginBase{
     }
 
     protected function onEnable() : void{
-        Translation::setLogger($this->getLogger());
-        if(!$this->loadTranslation()){
-            $this->getServer()->getPluginManager()->disablePlugin($this);
-            return;
-        }
-        self::$prefix = Translation::translate("prefix");
+        $this->saveDefaultConfig();
+        $this->pluginConfig = PluginConfig::fromConfig($this->getConfig());
+        $this->feedback = new Feedback($this->pluginConfig->feedbackSound);
+        $this->migrateLangFile();
 
-        $this->poolCommand = new PoolCommand($this, "humanoid");
-        $this->poolCommand->createSubCommand(AddSubCommand::class);
-        $this->poolCommand->createSubCommand(SetSubCommand::class);
-        $this->poolCommand->createSubCommand(RemoveSubCommand::class);
-        $this->poolCommand->createSubCommand(CopySubCommand::class);
-        $this->poolCommand->createSubCommand(CancelSubCommand::class);
-        $this->poolCommand->createSubCommand(ListSubCommand::class);
-        $this->poolCommand->createSubCommand(TeleportSubCommand::class);
-        $this->getServer()->getCommandMap()->register($this->getName(), $this->poolCommand);
+        CompletionRegistry::getInstance()->activate($this);
+        $this->enums = new DynamicEnums();
+        $this->enums->updateGeometries($this->getServer()->getOnlinePlayers());
+        $this->getServer()->getCommandMap()->register($this->getName(), HumanoidCommand::setup($this, $this->enums));
 
-        $this->getServer()->getPluginManager()->registerEvents(new PlayerEventListener(), $this);
+        $this->getServer()->getPluginManager()->registerEvents(new PlayerEventListener($this->enums), $this);
+        $this->getScheduler()->scheduleRepeatingTask(new ActHintTask($this->pluginConfig->actTimeout), self::HINT_PERIOD);
     }
 
     protected function onDisable() : void{
         PlayerAct::cancelAllAct();
     }
 
-    /**
-     * Loads the bundled English table as the fallback, and the `lang.yml` of the data folder.
-     * The data folder's file is created from the bundled file of the server's language (or English) on the first run.
-     */
-    private function loadTranslation() : bool{
-        try{
-            $default = $this->readResource("lang/eng.yml") ?? throw new \RuntimeException("The bundled lang/eng.yml is missing");
-            Translation::loadFromContents($default, true);
+    public function getFeedback() : Feedback{
+        return $this->feedback;
+    }
 
-            $langFile = $this->getDataFolder() . "lang.yml";
-            if(!file_exists($langFile)){
-                $language = $this->getServer()->getLanguage()->getLang();
-                $contents = $this->readResource("lang/$language.yml") ?? $default;
-                $this->saveFile($langFile, $contents);
-            }else{
-                $contents = file_get_contents($langFile);
-                if($contents === false){
-                    throw new \RuntimeException("Failed to read $langFile");
-                }
+    public function getPluginConfig() : PluginConfig{
+        return $this->pluginConfig;
+    }
+
+    /** Makes the commands translate with the language of the player */
+    public function getMessageTranslator() : ?MessageTranslator{
+        return new ClosureMessageTranslator(function(string $id, array $params, ?CommandSender $sender) : ?string{
+            // An unknown id is left to the English messages of libcommand
+            if($this->getTranslator()->getFallbackLanguage()->get($id) === null){
+                return null;
             }
-            Translation::loadFromContents($contents);
-        }catch(\RuntimeException | \InvalidArgumentException $e){
-            $this->getLogger()->critical("Failed to load the translation : " . $e->getMessage());
-            return false;
-        }
-        return true;
+            return $this->translate($id, $params, $sender);
+        });
     }
 
-    private function readResource(string $name) : ?string{
-        $stream = $this->getResource($name);
-        if($stream === null){
-            return null;
-        }
-        try{
-            $contents = stream_get_contents($stream);
-        }finally{
-            fclose($stream);
-        }
-        return is_string($contents) ? $contents : null;
+    /**
+     * Sends a translated message with the prefix, in the language of the receiver
+     *
+     * @param array<int, string|int|float> $params
+     */
+    public function sendMessage(CommandSender $to, string $id, array $params = []) : void{
+        $to->sendMessage($this->translate("prefix", [], $to) . " " . $this->translate($id, $params, $to));
     }
 
-    private function saveFile(string $path, string $contents) : void{
-        $folder = dirname($path);
-        if(!is_dir($folder) && !mkdir($folder, 0777, true) && !is_dir($folder)){
-            throw new \RuntimeException("Failed to create $folder");
+    /**
+     * The customized `lang.yml` of the older versions is not read any more: the messages are in `resources/locale` and
+     * the names of the commands are in `command.yml`. The file is renamed, so that this is told only once.
+     */
+    private function migrateLangFile() : void{
+        $langFile = $this->getDataFolder() . "lang.yml";
+        if(!file_exists($langFile)){
+            return;
         }
-        if(file_put_contents($path, $contents) === false){
-            throw new \RuntimeException("Failed to write $path");
+        $this->getLogger()->warning(
+            "lang.yml is not used any more. The messages follow the language of each player, and the names and aliases " .
+            "of the commands are in command.yml. The old file was renamed to lang.yml.old"
+        );
+        if(!@rename($langFile, $langFile . ".old")){
+            $this->getLogger()->warning("Could not rename lang.yml, you can delete it");
         }
     }
 }

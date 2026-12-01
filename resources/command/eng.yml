@@ -1,0 +1,80 @@
+# Command configuration of Humanoid (command.yml)
+# Names, aliases and default permissions of the command, its subcommands and the data names of "set".
+# Permission is one of: true | false | op | notop
+# Delete this file to get the defaults again.
+
+humanoid:
+  name: "humanoid"
+  permission: "op"
+  aliases: ["hm"]
+
+  children:
+    add:
+      name: "add"
+      aliases: ["a"]
+      permission: "op"
+    set:
+      name: "set"
+      aliases: ["s"]
+      permission: "op"
+      # The data names of "set" (the aliases and the names can be changed, the permission is humanoid.cmd.set)
+      children:
+        list:
+          name: "list"
+          aliases: ["l"]
+        name:
+          name: "name"
+          aliases: ["n"]
+        rotation:
+          name: "rotation"
+          aliases: ["r"]
+        item:
+          name: "item"
+          aliases: ["i"]
+        armor:
+          name: "armor"
+          aliases: ["a"]
+        skin:
+          name: "skin"
+          aliases: ["s"]
+        cape:
+          name: "cape"
+          aliases: ["c"]
+        geometry:
+          name: "geometry"
+          aliases: ["g"]
+        sneak:
+          name: "sneak"
+          aliases: ["sn"]
+        position:
+          name: "position"
+          aliases: ["p", "pos"]
+        scale:
+          name: "scale"
+          aliases: ["sc"]
+        look:
+          name: "look"
+          aliases: ["lk"]
+        emote:
+          name: "emote"
+          aliases: ["e"]
+    remove:
+      name: "remove"
+      aliases: ["r"]
+      permission: "op"
+    copy:
+      name: "copy"
+      aliases: ["cp"]
+      permission: "op"
+    cancel:
+      name: "cancel"
+      aliases: ["c"]
+      permission: "op"
+    list:
+      name: "list"
+      aliases: ["ls"]
+      permission: "op"
+    tp:
+      name: "tp"
+      aliases: ["teleport"]
+      permission: "op"
