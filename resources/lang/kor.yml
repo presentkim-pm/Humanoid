@@ -86,6 +86,11 @@ command-humanoid-set-look: "look"
 command-humanoid-set-look@usage: "/humanoid Set Look [거리 | off]"
 command-humanoid-set-look@aliases: ["lk"]
 
+command-humanoid-set-emote: "emote"
+command-humanoid-set-emote@usage: "/humanoid Set Emote [감정표현 ID | off] [간격(초)]"
+command-humanoid-set-emote@no-emote: "감정표현을 먼저 한 번 하거나 감정표현 ID를 입력해주세요"
+command-humanoid-set-emote@aliases: ["e"]
+
 command-humanoid-copy: "copy"
 command-humanoid-copy@usage: "/humanoid Copy"
 command-humanoid-copy@success: "복사할 휴머노이드를 터치해주세요"

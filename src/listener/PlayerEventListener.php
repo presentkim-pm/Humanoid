@@ -30,11 +30,29 @@ use kim\present\humanoid\act\InteractAct;
 use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\event\PlayerClickHumanoidEvent;
 use pocketmine\event\Listener;
+use pocketmine\event\player\PlayerEmoteEvent;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerItemUseEvent;
 use pocketmine\event\player\PlayerQuitEvent;
+use pocketmine\player\Player;
 
 class PlayerEventListener implements Listener{
+    /**
+     * The emote that each player played last, by the player's entity id, for `set emote` without an emote id
+     *
+     * @var array<int, string>
+     */
+    private static array $lastEmotes = [];
+
+    public static function getLastEmote(Player $player) : ?string{
+        return self::$lastEmotes[$player->getId()] ?? null;
+    }
+
+    /** @priority MONITOR */
+    public function onPlayerEmote(PlayerEmoteEvent $event) : void{
+        self::$lastEmotes[$event->getPlayer()->getId()] = $event->getEmoteId();
+    }
+
     /** @priority LOW */
     public function onPlayerClickHumanoid(PlayerClickHumanoidEvent $event) : void{
         $act = PlayerAct::getAct($event->getPlayer());
@@ -61,5 +79,6 @@ class PlayerEventListener implements Listener{
 
     public function onPlayerQuit(PlayerQuitEvent $event) : void{
         PlayerAct::cancelActOf($event->getPlayer());
+        unset(self::$lastEmotes[$event->getPlayer()->getId()]);
     }
 }

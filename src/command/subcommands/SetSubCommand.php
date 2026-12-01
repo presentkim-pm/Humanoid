@@ -29,6 +29,7 @@ use kim\present\humanoid\command\PoolCommand;
 use kim\present\humanoid\command\SimpleSubCommand;
 use kim\present\humanoid\command\subcommands\simple\SetArmorCommand;
 use kim\present\humanoid\command\subcommands\simple\SetCapeCommand;
+use kim\present\humanoid\command\subcommands\simple\SetEmoteCommand;
 use kim\present\humanoid\command\subcommands\simple\SetGeometryCommand;
 use kim\present\humanoid\command\subcommands\simple\SetItemCommand;
 use kim\present\humanoid\command\subcommands\simple\SetLookCommand;
@@ -65,6 +66,7 @@ class SetSubCommand extends SubCommand{
         self::addSubCommand(new SetPositionCommand());
         self::addSubCommand(new SetScaleCommand());
         self::addSubCommand(new SetLookCommand());
+        self::addSubCommand(new SetEmoteCommand());
     }
 
     public static function addSubCommand(SimpleSubCommand $subCommand) : void{
