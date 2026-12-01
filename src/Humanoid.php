@@ -33,6 +33,7 @@ use kim\present\humanoid\command\subcommands\CopySubCommand;
 use kim\present\humanoid\command\subcommands\ListSubCommand;
 use kim\present\humanoid\command\subcommands\RemoveSubCommand;
 use kim\present\humanoid\command\subcommands\SetSubCommand;
+use kim\present\humanoid\command\subcommands\TeleportSubCommand;
 use kim\present\humanoid\entity\Humanoid as HumanoidEntity;
 use kim\present\humanoid\listener\PlayerEventListener;
 use kim\present\humanoid\util\Translation;
@@ -85,6 +86,7 @@ class Humanoid extends PluginBase{
         $this->poolCommand->createSubCommand(CopySubCommand::class);
         $this->poolCommand->createSubCommand(CancelSubCommand::class);
         $this->poolCommand->createSubCommand(ListSubCommand::class);
+        $this->poolCommand->createSubCommand(TeleportSubCommand::class);
         $this->getServer()->getCommandMap()->register($this->getName(), $this->poolCommand);
 
         $this->getServer()->getPluginManager()->registerEvents(new PlayerEventListener(), $this);

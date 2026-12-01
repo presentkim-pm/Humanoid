@@ -109,3 +109,9 @@ command-humanoid-list@head: "--- Humanoid list (page {%0} of {%1}, {%2} in total
 command-humanoid-list@item: " - #{%0} {%1} ({%2} {%3}, {%4}, {%5})"
 command-humanoid-list@empty: "There is no humanoid in the loaded worlds"
 command-humanoid-list@aliases: ["ls"]
+
+command-humanoid-tp: "tp"
+command-humanoid-tp@usage: "/humanoid Tp <id>"
+command-humanoid-tp@success: "Teleported to {%0}"
+command-humanoid-tp@failure: "There is no humanoid #{%0}"
+command-humanoid-tp@aliases: ["teleport"]

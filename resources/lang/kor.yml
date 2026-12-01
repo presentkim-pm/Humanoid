@@ -109,3 +109,9 @@ command-humanoid-list@head: "--- 휴머노이드 목록 ({%0}/{%1} 페이지, �
 command-humanoid-list@item: " - #{%0} {%1} ({%2} {%3}, {%4}, {%5})"
 command-humanoid-list@empty: "불러온 월드에 휴머노이드가 없습니다"
 command-humanoid-list@aliases: ["ls"]
+
+command-humanoid-tp: "tp"
+command-humanoid-tp@usage: "/humanoid Tp <번호>"
+command-humanoid-tp@success: "{%0}에게 이동했습니다"
+command-humanoid-tp@failure: "#{%0} 휴머노이드가 없습니다"
+command-humanoid-tp@aliases: ["teleport"]

@@ -31,4 +31,7 @@ permissions:
       humanoid.cmd.list:
         description: Humanoid command - list
         default: op
+      humanoid.cmd.tp:
+        description: Humanoid command - tp
+        default: op
 ...
