@@ -102,3 +102,10 @@ command-humanoid-cancel@success: "Act was cancelled"
 command-humanoid-cancel@failure: "You don't have any act"
 command-humanoid-cancel@aliases: ["c"]
 ...
+
+command-humanoid-list: "list"
+command-humanoid-list@usage: "/humanoid List [page]"
+command-humanoid-list@head: "--- Humanoid list (page {%0} of {%1}, {%2} in total) ---"
+command-humanoid-list@item: " - #{%0} {%1} ({%2} {%3}, {%4}, {%5})"
+command-humanoid-list@empty: "There is no humanoid in the loaded worlds"
+command-humanoid-list@aliases: ["ls"]
