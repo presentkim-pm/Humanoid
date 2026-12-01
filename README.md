@@ -28,6 +28,7 @@
 - **What it does**
   - Adds a humanoid entity : a fixed, invulnerable entity that looks like a player, with a skin, a name tag,
     a held item, armors, a scale and a sneaking pose.
+  - A humanoid can turn its head to the nearby players and play an emote repeatedly.
   - Humanoids are saved with the world and are created and edited with the `/humanoid` command, by touching them.
 - **How it works**
   - `/humanoid add` and `/humanoid set <data name>` register an *act* for you, and the act is done by your next
@@ -58,7 +59,7 @@
 
 ### Commands
 
-Main command : `/humanoid <add | set | remove | copy | cancel>` (alias `/hm`)
+Main command : `/humanoid <add | set | remove | copy | cancel | list | tp>` (alias `/hm`)
 
 | subcommand | arguments            | description                                    |
 |------------|----------------------|------------------------------------------------|
@@ -67,9 +68,12 @@ Main command : `/humanoid <add | set | remove | copy | cancel>` (alias `/hm`)
 | `remove`   |                      | Remove a humanoid                              |
 | `copy`     |                      | Copy a humanoid, then touch to paste it        |
 | `cancel`   |                      | Cancel the act                                 |
+| `list`     | `[page]`             | Show the humanoids of the loaded worlds        |
+| `tp`       | `<id>`               | Teleport to a humanoid, by the id of `list`    |
 
 `add` and `copy` place the humanoid where you touch : on the touched block, or at your position when you touch the air.
 `set`, `remove` and `copy` ask you to touch (punch or interact with) the humanoid.
+The ids of `list` are the entity ids, so they change when the server restarts.
 
 #### `<data name>` list
 
@@ -88,8 +92,17 @@ ex) `/humanoid set list 2`
 | `sneak`    |                                                   | Toggle sneaking                                |
 | `position` | `<player name>` or `<x> <y> <z> [world name]`     | Move (default: your position)                  |
 | `scale`    | `<scale percent>`                                 | Change the scale (`10` or more)                |
+| `look`     | `[range \| off]`                                  | Look at the players in the range (default `8`) |
+| `emote`    | `[emote id \| off] [interval seconds]`            | Play an emote repeatedly (default every `10`s) |
 
 Items are given by name, like `diamond_sword` or `minecraft:diamond_sword`. `*` means the default.
+
+#### Look and emote
+
+- `set look` makes the humanoid turn its head to each player within the range. Every player sees it looking at
+  themselves, and its own rotation (`set rotation`) does not change. `set look off` stops it.
+- `set emote` without an emote id takes the emote you played last, so play the emote first and then run the command.
+  An emote id is the uuid of the emote. `set emote off` stops it.
 
 #### Geometry
 
@@ -112,6 +125,8 @@ GeometryAPI is not supported any more, so the geometry data is not looked up by 
 | `humanoid.cmd.remove` | OP      | `remove` subcommand  |
 | `humanoid.cmd.copy`   | OP      | `copy` subcommand    |
 | `humanoid.cmd.cancel` | OP      | `cancel` subcommand  |
+| `humanoid.cmd.list`   | OP      | `list` subcommand    |
+| `humanoid.cmd.tp`     | OP      | `tp` subcommand      |
 
 ---
 
@@ -133,6 +148,8 @@ use kim\present\humanoid\event\PlayerClickHumanoidEvent;
 $humanoid = Humanoid::spawn($player->getLocation(), $player->getSkin(), "Guide");
 $humanoid->getInventory()->setHeldItem(VanillaItems::DIAMOND_SWORD());
 $humanoid->setScale(1.5);
+$humanoid->setLookRange(8.0); // look at the players within 8 blocks
+$humanoid->setEmote("<emote uuid>", 200); // play an emote every 200 ticks
 
 // PlayerClickHumanoidEvent is called when a player punches or interacts with a humanoid
 public function onClick(PlayerClickHumanoidEvent $event) : void{
