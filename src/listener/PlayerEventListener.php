@@ -28,15 +28,24 @@ namespace kim\present\humanoid\listener;
 use kim\present\humanoid\act\ClickHumanoidAct;
 use kim\present\humanoid\act\InteractAct;
 use kim\present\humanoid\act\PlayerAct;
+use kim\present\humanoid\command\DynamicEnums;
 use kim\present\humanoid\event\PlayerClickHumanoidEvent;
+use kim\present\humanoid\menu\HumanoidMenu;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerEmoteEvent;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerItemUseEvent;
+use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerQuitEvent;
+use pocketmine\event\player\PlayerToggleSneakEvent;
 use pocketmine\player\Player;
+use pocketmine\Server;
+use function array_filter;
 
 class PlayerEventListener implements Listener{
+    /** The permission to open the menu, the same as the one of `set` */
+    private const MENU_PERMISSION = "humanoid.cmd.set";
+
     /**
      * The emote that each player played last, by the player's entity id, for `set emote` without an emote id
      *
@@ -44,20 +53,45 @@ class PlayerEventListener implements Listener{
      */
     private static array $lastEmotes = [];
 
+    public function __construct(private readonly DynamicEnums $enums){}
+
     public static function getLastEmote(Player $player) : ?string{
         return self::$lastEmotes[$player->getId()] ?? null;
+    }
+
+    public function onPlayerJoin(PlayerJoinEvent $event) : void{
+        $this->enums->updateGeometries(Server::getInstance()->getOnlinePlayers());
     }
 
     /** @priority MONITOR */
     public function onPlayerEmote(PlayerEmoteEvent $event) : void{
         self::$lastEmotes[$event->getPlayer()->getId()] = $event->getEmoteId();
+        $this->enums->addEmote($event->getEmoteId());
+    }
+
+    /** Sneaking while waiting for a touch cancels the act */
+    public function onPlayerToggleSneak(PlayerToggleSneakEvent $event) : void{
+        if(!$event->isSneaking()){
+            return;
+        }
+        PlayerAct::getAct($event->getPlayer())?->abort("act.cancel.sneak");
     }
 
     /** @priority LOW */
     public function onPlayerClickHumanoid(PlayerClickHumanoidEvent $event) : void{
-        $act = PlayerAct::getAct($event->getPlayer());
+        $player = $event->getPlayer();
+        $act = PlayerAct::getAct($player);
         if($act instanceof ClickHumanoidAct){
             $act->onClickHumanoid($event);
+        }elseif(
+            $act === null &&
+            !$event->isCancelled() &&
+            $player->isSneaking() &&
+            $player->getInventory()->getItemInHand()->isNull() &&
+            $player->hasPermission(self::MENU_PERMISSION)
+        ){
+            $event->cancel();
+            HumanoidMenu::open($player, $event->getHumanoid());
         }
     }
 
@@ -78,7 +112,12 @@ class PlayerEventListener implements Listener{
     }
 
     public function onPlayerQuit(PlayerQuitEvent $event) : void{
-        PlayerAct::cancelActOf($event->getPlayer());
-        unset(self::$lastEmotes[$event->getPlayer()->getId()]);
+        $player = $event->getPlayer();
+        PlayerAct::cancelActOf($player);
+        unset(self::$lastEmotes[$player->getId()]);
+        $this->enums->updateGeometries(array_filter(
+            Server::getInstance()->getOnlinePlayers(),
+            static fn(Player $online) : bool => $online !== $player
+        ));
     }
 }
