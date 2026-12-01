@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.0 (2026-12-01)
+
+### Added
+- `set look [range | off]` : the humanoid turns its head to each player within the range (default 8 blocks).
+  Each player sees it looking at themselves, and the saved rotation does not change.
+- `set emote [emote id | off] [interval seconds]` : the humanoid plays an emote repeatedly (default every 10 seconds).
+  Without an emote id, the emote you played last is used.
+- `/humanoid list [page]` shows the humanoids of the loaded worlds, and `/humanoid tp <id>` teleports to one of them.
+  New permissions `humanoid.cmd.list` and `humanoid.cmd.tp` (OP).
+- Plugin API : `entity\Humanoid::setLookRange()`, `getLookRange()`, `setEmote()`, `getEmoteId()`,
+  `getEmoteInterval()` and `emote()`. The look range and the emote are saved with the entity.
+
+### Note
+- The `lang.yml` made by an older version does not have the new messages, so they are shown in English until it is
+  edited or deleted (to be made again).
+
 ## 2.0.0 (2026-11-27)
 
 The Poggit plugin version for PocketMine-MP API 3 / 4 is kept on the
