@@ -31,6 +31,7 @@ use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\command\DynamicEnums;
 use kim\present\humanoid\event\PlayerClickHumanoidEvent;
 use kim\present\humanoid\menu\HumanoidMenu;
+use kim\present\utils\session\PlayerMap;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerEmoteEvent;
 use pocketmine\event\player\PlayerInteractEvent;
@@ -39,6 +40,7 @@ use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\event\player\PlayerToggleSneakEvent;
 use pocketmine\player\Player;
+use pocketmine\plugin\PluginBase;
 use pocketmine\Server;
 use function array_filter;
 
@@ -47,16 +49,18 @@ class PlayerEventListener implements Listener{
     private const MENU_PERMISSION = "humanoid.cmd.set";
 
     /**
-     * The emote that each player played last, by the player's entity id, for `set emote` without an emote id
+     * The emote that each player played last, for `set emote` without an emote id. Emptied on quit.
      *
-     * @var array<int, string>
+     * @var PlayerMap<string>|null
      */
-    private static array $lastEmotes = [];
+    private static ?PlayerMap $lastEmotes = null;
 
-    public function __construct(private readonly DynamicEnums $enums){}
+    public function __construct(PluginBase $plugin, private readonly DynamicEnums $enums){
+        self::$lastEmotes = new PlayerMap($plugin);
+    }
 
     public static function getLastEmote(Player $player) : ?string{
-        return self::$lastEmotes[$player->getId()] ?? null;
+        return self::$lastEmotes?->get($player);
     }
 
     public function onPlayerJoin(PlayerJoinEvent $event) : void{
@@ -65,7 +69,7 @@ class PlayerEventListener implements Listener{
 
     /** @priority MONITOR */
     public function onPlayerEmote(PlayerEmoteEvent $event) : void{
-        self::$lastEmotes[$event->getPlayer()->getId()] = $event->getEmoteId();
+        self::$lastEmotes?->set($event->getPlayer(), $event->getEmoteId());
         $this->enums->addEmote($event->getEmoteId());
     }
 
@@ -114,7 +118,6 @@ class PlayerEventListener implements Listener{
     public function onPlayerQuit(PlayerQuitEvent $event) : void{
         $player = $event->getPlayer();
         PlayerAct::cancelActOf($player);
-        unset(self::$lastEmotes[$player->getId()]);
         $this->enums->updateGeometries(array_filter(
             Server::getInstance()->getOnlinePlayers(),
             static fn(Player $online) : bool => $online !== $player

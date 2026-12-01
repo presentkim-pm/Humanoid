@@ -85,7 +85,7 @@ class Humanoid extends PluginBase implements MessageTranslatorHolder{
         $this->enums->updateGeometries($this->getServer()->getOnlinePlayers());
         $this->getServer()->getCommandMap()->register($this->getName(), HumanoidCommand::setup($this, $this->enums));
 
-        $this->getServer()->getPluginManager()->registerEvents(new PlayerEventListener($this->enums), $this);
+        $this->getServer()->getPluginManager()->registerEvents(new PlayerEventListener($this, $this->enums), $this);
         $this->getScheduler()->scheduleRepeatingTask(new ActHintTask($this->pluginConfig->actTimeout), self::HINT_PERIOD);
     }
 

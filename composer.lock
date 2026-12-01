@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1c2c6d748a0a77f6c6749b0d30a87d7d",
+    "content-hash": "d79091fd29e0cf40a709d770e2e62d02",
     "packages": [
         {
             "name": "adhocore/json-comment",
@@ -1164,6 +1164,48 @@
                 "source": "https://github.com/presentkim-pm/play-sound-utils/tree/4.1.0"
             },
             "time": "2026-12-01T20:55:01+00:00"
+        },
+        {
+            "name": "presentkim/session-utils",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/presentkim-pm/session-utils.git",
+                "reference": "490061ae09d65c7f989569f0292d321ed7333fa8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/presentkim-pm/session-utils/zipball/490061ae09d65c7f989569f0292d321ed7333fa8",
+                "reference": "490061ae09d65c7f989569f0292d321ed7333fa8",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "pocketmine/pocketmine-mp": "^5.0"
+            },
+            "require-dev": {
+                "axolotl-pm/pocketmine-mp": "^5.51",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": "^12.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "kim\\present\\utils\\session\\": "src/kim/present/utils/session/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "General-purpose player session management library for axolotl-pm/PocketMine-MP",
+            "support": {
+                "issues": "https://github.com/presentkim-pm/session-utils/issues",
+                "source": "https://github.com/presentkim-pm/session-utils/tree/2.1.0"
+            },
+            "time": "2026-12-01T21:05:25+00:00"
         },
         {
             "name": "ramsey/collection",
