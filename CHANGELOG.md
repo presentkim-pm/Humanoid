@@ -1,5 +1,44 @@
 # Changelog
 
+## 3.0.0 (2026-12-01)
+
+### ⚠️ Breaking changes
+- The command framework is replaced by [libcommand](https://github.com/presentkim-pm/libcommand) `^3.1`.
+  The command (`/humanoid`, alias `/hm`), the subcommands, their aliases and the permissions (`humanoid.cmd.*`) are the
+  same, but the arguments of `set` are typed now, so the client completes and checks them:
+  - The `*` placeholder is gone. Leave the argument out for the default (`set rotation` for your own rotation,
+    `set skin`, `set cape`, `set geometry`, `set position`, `set emote`), or use `~` for the item in your hand.
+  - `set rotation`, `set scale`, `set look`, `set emote` and `set position` check their numbers, players and worlds
+    before the act starts, and an invalid value shows the usage of that data.
+  - `set geometry` takes one word, `set scale` takes an integer of `10` or more, and a player name is the exact
+    name or the beginning of the name of an online player.
+- Messages follow the language of each player (libmultilingual, `eng` and `kor` in `resources/locale`).
+  The old `lang.yml` of the data folder is **not read any more**: it is renamed to `lang.yml.old` on the first start
+  and a warning is logged once. The names and the aliases of the commands moved to the new `command.yml`
+  (created on the first start), the messages cannot be customized in the data folder.
+- Removed from the plugin API: `command\PoolCommand`, `SubCommand`, `SimpleSubCommand`, `SetSubCommand` (and its static
+  `addSubCommand()` for other plugins), `util\Translation` and `util\Utils`.
+- New dependencies: `presentkim/libcommand`, `presentkim/libmultilingual`, `presentkim/play-sound-utils` and
+  `presentkim/closure-form-utils`.
+
+### ✨ Features
+- Autocompletion of `/humanoid` in the client: subcommands, the data names of `set`, items, players, worlds and
+  coordinates. The geometry names of the online players' skins and the emotes that the players played are completed too.
+  The description of the command is translated per player.
+- A hint repeats on the action bar while you wait to touch a block or a humanoid, in your language.
+- Sneak to cancel the act. An act that is not finished in `act-timeout` seconds (default `60`) is cancelled.
+- Feedback : a confirm sound and a sparkle on the humanoid when it is selected and changed, and an error sound when an
+  act is cancelled or fails (`play-sound-utils`).
+- Touch a humanoid while sneaking with an empty hand (and the `humanoid.cmd.set` permission) to open a menu with the
+  `set` actions that need no input.
+- `config.yml` with `feedback-sound` and `act-timeout`.
+
+### 🐛 Fixes
+- The messages after `copy` and after pasting were swapped.
+
+### 📝 Documentation
+- README : the commands, the configuration, and how to update from 2.x.
+
 ## 2.1.0 (2026-12-01)
 
 ### Added

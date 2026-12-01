@@ -33,9 +33,17 @@
 - **How it works**
   - `/humanoid add` and `/humanoid set <data name>` register an *act* for you, and the act is done by your next
     click : touching a block (or the air) to place a humanoid, or touching a humanoid to change it.
-  - `/humanoid cancel` drops the act.
+  - While you wait to touch, a hint repeats on the action bar. Sneak (or `/humanoid cancel`, or wait for the
+    timeout) to drop the act. A confirm sound and a sparkle tell you that a humanoid was selected and changed,
+    and an error sound tells you that it was cancelled or failed.
+  - The commands are completed by the client (names, data names, items, players, worlds, coordinates), and every
+    message is in the language of each player (English and Korean).
 - **Built on**
   - [humanoid-trait](https://github.com/presentkim-pm/humanoid-trait), which makes a plain entity look like a player.
+  - [libcommand](https://github.com/presentkim-pm/libcommand) (commands and autocompletion),
+    [libmultilingual](https://github.com/presentkim-pm/libmultilingual) (messages per player language),
+    [play-sound-utils](https://github.com/presentkim-pm/play-sound-utils) (feedback sounds) and
+    [closure-form-utils](https://github.com/presentkim-pm/closure-form-utils) (the menu).
 
 ---
 
@@ -61,6 +69,8 @@
 
 Main command : `/humanoid <add | set | remove | copy | cancel | list | tp>` (alias `/hm`)
 
+Type `/humanoid ` in the chat and the client completes every subcommand and argument.
+
 | subcommand | arguments            | description                                    |
 |------------|----------------------|------------------------------------------------|
 | `add`      | `[name]`             | Add a humanoid (the name defaults to yours)    |
@@ -83,19 +93,26 @@ ex) `/humanoid set list 2`
 |------------|---------------------------------------------------|------------------------------------------------|
 | `list`     | `[page]`                                          | Show the data name list                        |
 | `name`     | `[name]`                                          | Change the name                                |
-| `rotation` | `<yaw> <pitch>`                                   | Change the yaw and pitch (`*`: your rotation)  |
+| `rotation` | `<yaw> <pitch>`                                   | Change the yaw and pitch (default: your rotation) |
 | `item`     | `[item name]`                                     | Change the held item (default: your item)      |
 | `armor`    | `[item name]`                                     | Wear an armor, or take it off if it is worn    |
 | `skin`     | `[player name]`                                   | Change the skin (default: your skin)           |
 | `cape`     | `[player name]`                                   | Change the cape (default: your cape)           |
 | `geometry` | `[geometry name]`                                 | Change the geometry (default: your geometry)   |
 | `sneak`    |                                                   | Toggle sneaking                                |
-| `position` | `<player name>` or `<x> <y> <z> [world name]`     | Move (default: your position)                  |
-| `scale`    | `<scale percent>`                                 | Change the scale (`10` or more)                |
-| `look`     | `[range \| off]`                                  | Look at the players in the range (default `8`) |
+| `position` | `<x> <y> <z> [world]` or `<player name>`          | Move (default: your position, `~` works)       |
+| `scale`    | `<percent>`                                       | Change the scale (`10` or more)                |
+| `look`     | `[range]` or `off`                                | Look at the players in the range (default `8`) |
 | `emote`    | `[emote id \| off] [interval seconds]`            | Play an emote repeatedly (default every `10`s) |
 
-Items are given by name, like `diamond_sword` or `minecraft:diamond_sword`. `*` means the default.
+Items are given by name, like `diamond_sword` or `minecraft:diamond_sword`, or `~` for the item in your hand.
+Leave an argument out to use its default (the `*` of the older versions is not needed any more).
+The geometry names that the online players' skins use, and the emotes that the players played, are completed.
+
+#### Menu
+
+Touch a humanoid while sneaking with an empty hand and the `humanoid.cmd.set` permission, and a menu opens: take your
+skin, cape, geometry, rotation or position, toggle sneaking and looking, copy or remove it.
 
 #### Look and emote
 
@@ -132,9 +149,24 @@ GeometryAPI is not supported any more, so the geometry data is not looked up by 
 
 ### Configuration
 
-`plugin_data/Humanoid/lang.yml` holds every command name, alias, usage and message. It is created on the first start
-from the language of the server (`eng` or `kor`), and can be edited freely, for example to rename a command or to
-translate it. A key that is missing from it falls back to the bundled English text.
+`plugin_data/Humanoid/config.yml`
+
+| key              | default | description                                                                   |
+|------------------|---------|-------------------------------------------------------------------------------|
+| `feedback-sound` | `true`  | Play the confirm and error sounds                                             |
+| `act-timeout`    | `60`    | Seconds to wait for the touch after a command, then the act is cancelled (`0`: forever) |
+
+`plugin_data/Humanoid/command.yml` is created on the first start and holds the names, the aliases and the default
+permission of `/humanoid`, its subcommands and the data names of `set`. Edit it to rename or add an alias (for example
+a Korean alias), and delete it to get the defaults again.
+
+The messages are in the plugin and follow the language of each player (`eng` and `kor`, English for the others).
+
+#### Updating from 2.x
+
+- `lang.yml` is not read any more : on the first start it is renamed to `lang.yml.old` and a warning is logged once.
+  Names and aliases of the commands moved to `command.yml`, and the messages follow the player's language.
+- See the changelog for the changes of the arguments.
 
 ---
 
