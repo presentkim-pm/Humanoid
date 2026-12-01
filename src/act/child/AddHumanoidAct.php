@@ -28,8 +28,6 @@ namespace kim\present\humanoid\act\child;
 use kim\present\humanoid\act\InteractAct;
 use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\entity\Humanoid;
-use kim\present\humanoid\Humanoid as Plugin;
-use kim\present\humanoid\util\Translation;
 use pocketmine\entity\Location;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerItemUseEvent;
@@ -40,27 +38,30 @@ class AddHumanoidAct extends PlayerAct implements InteractAct{
         parent::__construct($player);
     }
 
+    public function getHintId() : string{
+        return "act.hint.add";
+    }
+
     /** Spawns a humanoid on the touched block, holding the item in the player's hand */
     public function onInteract(PlayerInteractEvent $event) : void{
         $position = $event->getBlock()->getPosition();
-        Humanoid::spawn(
+        $humanoid = Humanoid::spawn(
             new Location($position->x + 0.5, $position->y + 1, $position->z + 0.5, $position->getWorld(), 0.0, 0.0),
             $this->player->getSkin(),
             $this->name,
             $this->player->getInventory()->getItemInHand()
         );
-        $this->finish($event);
+        $this->finish($event, $humanoid);
     }
 
     /** Spawns a humanoid at the player's position, looking the same way */
     public function onInteractAir(PlayerItemUseEvent $event) : void{
-        Humanoid::spawn($this->player->getLocation(), $this->player->getSkin(), $this->name);
-        $this->finish($event);
+        $humanoid = Humanoid::spawn($this->player->getLocation(), $this->player->getSkin(), $this->name);
+        $this->finish($event, $humanoid);
     }
 
-    private function finish(PlayerInteractEvent|PlayerItemUseEvent $event) : void{
-        $this->player->sendMessage(Plugin::$prefix . Translation::translate("humanoid-add@success"));
+    private function finish(PlayerInteractEvent|PlayerItemUseEvent $event, Humanoid $humanoid) : void{
         $event->cancel();
-        $this->cancel();
+        $this->succeed("humanoid.add.success", $humanoid);
     }
 }

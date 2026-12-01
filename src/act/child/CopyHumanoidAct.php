@@ -28,14 +28,16 @@ namespace kim\present\humanoid\act\child;
 use kim\present\humanoid\act\ClickHumanoidAct;
 use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\event\PlayerClickHumanoidEvent;
-use kim\present\humanoid\Humanoid as Plugin;
-use kim\present\humanoid\util\Translation;
 
 class CopyHumanoidAct extends PlayerAct implements ClickHumanoidAct{
+    public function getHintId() : string{
+        return "act.hint.copy";
+    }
+
     public function onClickHumanoid(PlayerClickHumanoidEvent $event) : void{
-        $this->cancel();
-        PlayerAct::registerAct(new PasteHumanoidAct($this->player, $event->getHumanoid()->saveNBT()));
-        $this->player->sendMessage(Plugin::$prefix . Translation::translate("humanoid-copy@success-copy"));
         $event->cancel();
+        $nbt = $event->getHumanoid()->saveNBT();
+        $this->succeed("humanoid.copy.success", $event->getHumanoid());
+        PlayerAct::registerAct(new PasteHumanoidAct($this->player, $nbt));
     }
 }

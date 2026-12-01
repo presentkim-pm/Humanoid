@@ -28,8 +28,6 @@ namespace kim\present\humanoid\act\child;
 use kim\present\humanoid\act\ClickHumanoidAct;
 use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\event\PlayerClickHumanoidEvent;
-use kim\present\humanoid\Humanoid as Plugin;
-use kim\present\humanoid\util\Translation;
 use pocketmine\player\Player;
 
 class SetHumanoidRotationAct extends PlayerAct implements ClickHumanoidAct{
@@ -42,8 +40,7 @@ class SetHumanoidRotationAct extends PlayerAct implements ClickHumanoidAct{
         $location = $this->player->getLocation();
         $event->getHumanoid()->setRotation($this->yaw ?? $location->yaw, $this->pitch ?? $location->pitch);
 
-        $this->player->sendMessage(Plugin::$prefix . Translation::translate("humanoid-set@success"));
         $event->cancel();
-        $this->cancel();
+        $this->succeed("humanoid.set.success", $event->getHumanoid());
     }
 }

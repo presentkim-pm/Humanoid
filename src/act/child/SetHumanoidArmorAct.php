@@ -28,8 +28,6 @@ namespace kim\present\humanoid\act\child;
 use kim\present\humanoid\act\ClickHumanoidAct;
 use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\event\PlayerClickHumanoidEvent;
-use kim\present\humanoid\Humanoid as Plugin;
-use kim\present\humanoid\util\Translation;
 use kim\present\humanoid\inventory\HumanoidInventory;
 use pocketmine\item\Item;
 use pocketmine\player\Player;
@@ -43,9 +41,8 @@ class SetHumanoidArmorAct extends PlayerAct implements ClickHumanoidAct{
         $inventory = $event->getHumanoid()->getInventory();
         $slot = HumanoidInventory::getSlotOf($this->item);
         if($slot === HumanoidInventory::HELDITEM){
-            $this->player->sendMessage(Plugin::$prefix . Translation::translate("command-humanoid-set-armor@failure", $this->item->getName()));
             $event->cancel();
-            $this->cancel();
+            $this->fail("commands.humanoid.set.armor.failure", $this->item->getName());
             return;
         }
 
@@ -56,8 +53,7 @@ class SetHumanoidArmorAct extends PlayerAct implements ClickHumanoidAct{
             $inventory->setItem($slot, clone $this->item);
         }
 
-        $this->player->sendMessage(Plugin::$prefix . Translation::translate("humanoid-set@success"));
         $event->cancel();
-        $this->cancel();
+        $this->succeed("humanoid.set.success", $event->getHumanoid());
     }
 }

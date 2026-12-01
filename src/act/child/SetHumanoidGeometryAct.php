@@ -28,8 +28,6 @@ namespace kim\present\humanoid\act\child;
 use kim\present\humanoid\act\ClickHumanoidAct;
 use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\event\PlayerClickHumanoidEvent;
-use kim\present\humanoid\Humanoid as Plugin;
-use kim\present\humanoid\util\Translation;
 use kim\present\humanoid\util\GeometryUtils;
 use pocketmine\entity\Skin;
 use pocketmine\player\Player;
@@ -55,8 +53,7 @@ class SetHumanoidGeometryAct extends PlayerAct implements ClickHumanoidAct{
             $geometryData
         ));
 
-        $this->player->sendMessage(Plugin::$prefix . Translation::translate("humanoid-set@success"));
         $event->cancel();
-        $this->cancel();
+        $this->succeed("humanoid.set.success", $event->getHumanoid());
     }
 }

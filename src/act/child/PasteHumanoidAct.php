@@ -28,8 +28,6 @@ namespace kim\present\humanoid\act\child;
 use kim\present\humanoid\act\InteractAct;
 use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\entity\Humanoid;
-use kim\present\humanoid\Humanoid as Plugin;
-use kim\present\humanoid\util\Translation;
 use pocketmine\entity\EntityDataHelper;
 use pocketmine\entity\Location;
 use pocketmine\event\player\PlayerInteractEvent;
@@ -41,6 +39,10 @@ use pocketmine\world\Position;
 class PasteHumanoidAct extends PlayerAct implements InteractAct{
     public function __construct(Player $player, private CompoundTag $nbt){
         parent::__construct($player);
+    }
+
+    public function getHintId() : string{
+        return "act.hint.paste";
     }
 
     /** Pastes the humanoid on the touched block */
@@ -63,7 +65,6 @@ class PasteHumanoidAct extends PlayerAct implements InteractAct{
         $humanoid = new Humanoid(new Location($position->x, $position->y, $position->z, $world, $saved->yaw, $saved->pitch), $nbt);
         $humanoid->spawnToAll();
 
-        $this->player->sendMessage(Plugin::$prefix . Translation::translate("humanoid-copy@success-paste"));
-        $this->cancel();
+        $this->succeed("humanoid.paste.success", $humanoid);
     }
 }

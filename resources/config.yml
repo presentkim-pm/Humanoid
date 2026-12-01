@@ -1,0 +1,5 @@
+# Whether to play a sound when an action succeeds or fails [bool]
+feedback-sound: true
+
+# Seconds to wait for the touch after a command (add, set, remove, copy), then the act is cancelled. 0 waits forever [int: seconds]
+act-timeout: 60

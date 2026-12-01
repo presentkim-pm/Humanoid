@@ -28,14 +28,15 @@ namespace kim\present\humanoid\act\child;
 use kim\present\humanoid\act\ClickHumanoidAct;
 use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\event\PlayerClickHumanoidEvent;
-use kim\present\humanoid\Humanoid as Plugin;
-use kim\present\humanoid\util\Translation;
 
 class RemoveHumanoidAct extends PlayerAct implements ClickHumanoidAct{
+    public function getHintId() : string{
+        return "act.hint.remove";
+    }
+
     public function onClickHumanoid(PlayerClickHumanoidEvent $event) : void{
         $event->getHumanoid()->flagForDespawn();
-        $this->player->sendMessage(Plugin::$prefix . Translation::translate("humanoid-remove@success"));
         $event->cancel();
-        $this->cancel();
+        $this->succeed("humanoid.remove.success", $event->getHumanoid());
     }
 }
