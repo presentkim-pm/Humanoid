@@ -62,6 +62,20 @@ final class Feedback{
         }
     }
 
+    /** A risky act is about to happen: a confirm form was opened */
+    public function warn(Player $player) : void{
+        if($this->soundEnabled){
+            FeedbackSounds::warn()->send($player);
+        }
+    }
+
+    /** Something was removed for good */
+    public function dispose(Player $player) : void{
+        if($this->soundEnabled){
+            FeedbackSounds::dispose()->send($player);
+        }
+    }
+
     /** The act was cancelled or failed */
     public function error(Player $player) : void{
         if($this->soundEnabled){
