@@ -2,7 +2,7 @@
 name: Humanoid
 main: kim\present\humanoid\Humanoid
 src-namespace-prefix: kim\present\humanoid
-version: 3.0.0
+version: 3.1.0
 api: [ 5.51.0 ]
 author: PresentKim
 description: Add humanoid entity

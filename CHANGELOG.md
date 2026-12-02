@@ -1,5 +1,27 @@
 # Changelog
 
+## 3.1.0 (2026-12-02)
+
+### ✨ Features
+- Removing a humanoid (`/humanoid remove`, and the remove button of the menu) opens a dangerous confirm form first
+  ([closure-form-utils](https://github.com/presentkim-pm/closure-form-utils) 2.1): a warning sound when it opens and a dispose
+  sound when the humanoid is removed. Touching another humanoid while the form is open, or cancelling the form, keeps the act.
+- The menu that opens when you touch a humanoid while sneaking is a grid of buttons with icons, with the bundled resource pack
+  (`resources/pack`, not required). The pack wraps the vanilla `long_form` (it is not redefined) and only reacts to a long,
+  invisible marker at the start of the title, so other form packs keep working and a client without the pack sees the
+  ordinary button list.
+- `/humanoid help` lists the subcommands (and the data names of `set`) with their usage and description, the geometry and
+  emote parameters have display names, and the Korean messages for the syntax error and the help are included
+  ([libcommand](https://github.com/presentkim-pm/libcommand) 3.2). `command.yml` has a `help` entry (alias `h`) for new
+  files; an existing `command.yml` works without it.
+- `/feedbacksound [on|off|volume <0~1>]` lets each player turn the feedback sounds off or lower them
+  ([play-sound-utils](https://github.com/presentkim-pm/play-sound-utils) 4.2).
+- The first time a player places a humanoid, an action bar hint tells how to open the menu (shown once per player).
+
+### 🔄 Changes
+- Requires libcommand `^3.2`, play-sound-utils `^4.2`, closure-form-utils `^2.1` and the new dependency
+  [resourcepack-register](https://github.com/presentkim-pm/resourcepack-register) `^2.2` (it sends the UI pack).
+
 ## 3.0.0 (2026-12-01)
 
 ### ⚠️ Breaking changes
