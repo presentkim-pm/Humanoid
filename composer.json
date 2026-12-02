@@ -10,6 +10,7 @@
     "presentkim/libcommand": "^3.2",
     "presentkim/libmultilingual": "^2.1",
     "presentkim/play-sound-utils": "^4.2",
+    "presentkim/resourcepack-register": "^2.2",
     "presentkim/session-utils": "^2.1"
   },
   "require-dev": {
