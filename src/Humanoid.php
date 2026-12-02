@@ -41,10 +41,12 @@ use kim\present\lib\command\translator\MessageTranslator;
 use kim\present\lib\command\translator\MessageTranslatorHolder;
 use kim\present\libmultilingual\traits\MultilingualPluginTrait;
 use kim\present\utils\playsound\FeedbackPreferences;
+use kim\present\utils\playsound\FirstUseHints;
 use pocketmine\command\CommandSender;
 use pocketmine\entity\EntityDataHelper;
 use pocketmine\entity\EntityFactory;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\world\World;
 use function file_exists;
@@ -101,6 +103,19 @@ class Humanoid extends PluginBase implements MessageTranslatorHolder{
 
     public function getPluginConfig() : PluginConfig{
         return $this->pluginConfig;
+    }
+
+    /** Shows the action bar hint only the first time the player sees it, in every plugin */
+    public function showFirstUseHint(Player $player, string $id, string $messageId) : void{
+        try{
+            if(!FirstUseHints::once($player, "humanoid." . $id)){
+                return;
+            }
+        }catch(\RuntimeException $e){
+            $this->getLogger()->warning("Could not record the hint '$id': " . $e->getMessage());
+            return;
+        }
+        $player->sendActionBarMessage($this->translate($messageId, [], $player));
     }
 
     /** Makes the commands translate with the language of the player */

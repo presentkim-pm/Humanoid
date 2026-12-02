@@ -28,6 +28,7 @@ namespace kim\present\humanoid\act\child;
 use kim\present\humanoid\act\InteractAct;
 use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\entity\Humanoid;
+use kim\present\humanoid\Humanoid as Plugin;
 use pocketmine\entity\Location;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerItemUseEvent;
@@ -63,5 +64,6 @@ class AddHumanoidAct extends PlayerAct implements InteractAct{
     private function finish(PlayerInteractEvent|PlayerItemUseEvent $event, Humanoid $humanoid) : void{
         $event->cancel();
         $this->succeed("humanoid.add.success", $humanoid);
+        Plugin::getInstance()->showFirstUseHint($this->player, "menu", "humanoid.hint.menu");
     }
 }
