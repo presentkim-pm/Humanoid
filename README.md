@@ -43,7 +43,8 @@
   - [libcommand](https://github.com/presentkim-pm/libcommand) (commands and autocompletion),
     [libmultilingual](https://github.com/presentkim-pm/libmultilingual) (messages per player language),
     [play-sound-utils](https://github.com/presentkim-pm/play-sound-utils) (feedback sounds) and
-    [closure-form-utils](https://github.com/presentkim-pm/closure-form-utils) (the menu).
+    [closure-form-utils](https://github.com/presentkim-pm/closure-form-utils) (the confirm form) and
+    [resourcepack-register](https://github.com/presentkim-pm/resourcepack-register) (the UI resource pack of the menu).
 
 ---
 
@@ -67,7 +68,7 @@
 
 ### Commands
 
-Main command : `/humanoid <add | set | remove | copy | cancel | list | tp>` (alias `/hm`)
+Main command : `/humanoid <add | set | remove | copy | cancel | list | tp | help>` (alias `/hm`)
 
 Type `/humanoid ` in the chat and the client completes every subcommand and argument.
 
@@ -75,11 +76,12 @@ Type `/humanoid ` in the chat and the client completes every subcommand and argu
 |------------|----------------------|------------------------------------------------|
 | `add`      | `[name]`             | Add a humanoid (the name defaults to yours)    |
 | `set`      | `<data name> [data]` | Change a data of a humanoid                    |
-| `remove`   |                      | Remove a humanoid                              |
+| `remove`   |                      | Remove a humanoid, after a confirmation form   |
 | `copy`     |                      | Copy a humanoid, then touch to paste it        |
 | `cancel`   |                      | Cancel the act                                 |
 | `list`     | `[page]`             | Show the humanoids of the loaded worlds        |
 | `tp`       | `<id>`               | Teleport to a humanoid, by the id of `list`    |
+| `help`     |                      | List the subcommands you can use, with usage and description |
 
 `add` and `copy` place the humanoid where you touch : on the touched block, or at your position when you touch the air.
 `set`, `remove` and `copy` ask you to touch (punch or interact with) the humanoid.
@@ -112,7 +114,14 @@ The geometry names that the online players' skins use, and the emotes that the p
 #### Menu
 
 Touch a humanoid while sneaking with an empty hand and the `humanoid.cmd.set` permission, and a menu opens: take your
-skin, cape, geometry, rotation or position, toggle sneaking and looking, copy or remove it.
+skin, cape, geometry, rotation or position, toggle sneaking and looking, copy or remove it. Removing a humanoid (the
+command or the menu button) opens a confirm form first: a warning sound when it opens, a dispose sound when it is removed.
+
+With the resource pack of the plugin (`resources/pack`, sent to every player, not required) the menu is a grid of buttons
+with icons. The title of the form starts with an invisible marker (formatting codes only) and the pack wraps the vanilla
+`long_form` instead of redefining it, so other form packs keep working, and a client without the pack sees an ordinary
+button list. The first time you place a humanoid, the action bar tells how to open this menu (once per player).
+Every plugin that uses play-sound-utils registers `/feedbacksound [on|off|volume <0~1>]`, so a player can turn the sounds off.
 
 #### Look and emote
 
