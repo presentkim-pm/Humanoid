@@ -54,7 +54,7 @@ final class LocaleFileTest extends TestCase{
     public function testCommandDefaultsAreDefined() : void{
         $defined = self::keysOf("eng");
         self::assertContains("commands.humanoid.description", $defined);
-        foreach(["add", "set", "remove", "copy", "cancel", "list", "tp"] as $name){
+        foreach(["add", "set", "remove", "copy", "cancel", "list", "tp", "help"] as $name){
             self::assertMatchesRegularExpression("/^humanoid:\\R(?:.*\\R)*? {4}$name:/m", file_get_contents(dirname(__DIR__) . "/resources/command/eng.yml"));
         }
     }

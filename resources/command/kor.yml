@@ -78,3 +78,7 @@ humanoid:
       name: "tp"
       aliases: ["teleport"]
       permission: "op"
+    help:
+      name: "help"
+      aliases: ["h"]
+      permission: "op"

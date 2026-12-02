@@ -87,6 +87,10 @@ final class HumanoidCommand{
     private const LIST_PER_PAGE = 8;
     private const DATA_LIST_PER_PAGE = 5;
 
+    /** Translation keys of the names that the usage shows for the parameters that complete a list of names */
+    private const GEOMETRY_DISPLAY_NAME = "commands.humanoid.parameter.geometry";
+    private const EMOTE_DISPLAY_NAME = "commands.humanoid.parameter.emote";
+
     /** @var list<SetDataOverload> */
     private array $dataOverloads = [];
 
@@ -102,6 +106,7 @@ final class HumanoidCommand{
         $self = new self($plugin, $command, $enums);
         $self->addSubCommands();
         $self->addDataOverloads();
+        $command->enableHelp();
         return $command;
     }
 
@@ -245,7 +250,7 @@ final class HumanoidCommand{
             }else{
                 PlayerAct::registerAct(new SetHumanoidGeometryAct($sender, (string) $name));
             }
-        }, (new StringParameter("geometryName", true))->setEnum($geometry));
+        }, (new StringParameter("geometryName", true))->setEnum($geometry)->setDisplayName(self::GEOMETRY_DISPLAY_NAME));
 
         // /humanoid set sneak
         $this->data("sneak", true, function(Player $sender) : void{
@@ -304,7 +309,7 @@ final class HumanoidCommand{
             $interval = $seconds === null ? Humanoid::DEFAULT_EMOTE_INTERVAL : max(1, (int) round((float) $seconds * 20));
             PlayerAct::registerAct(new SetHumanoidEmoteAct($sender, (string) $emoteId, $interval));
             return true;
-        }, (new StringParameter("emoteId", true))->setEnum($emote), (new FloatParameter("seconds", true))->setMin(0.05));
+        }, (new StringParameter("emoteId", true))->setEnum($emote)->setDisplayName(self::EMOTE_DISPLAY_NAME), (new FloatParameter("seconds", true))->setMin(0.05));
     }
 
     /**
