@@ -40,7 +40,6 @@ use kim\present\humanoid\act\PlayerAct;
 use kim\present\humanoid\entity\Humanoid as HumanoidEntity;
 use kim\present\humanoid\event\PlayerClickHumanoidEvent;
 use kim\present\humanoid\Humanoid as Plugin;
-use kim\present\utils\closureform\BaseSelectForm;
 use pocketmine\player\Player;
 
 /**
@@ -48,20 +47,34 @@ use pocketmine\player\Player;
  * Every button runs the same act as the command, on that humanoid right away.
  */
 final class HumanoidMenu{
+    /** The textures of the resource pack of the plugin (resources/pack), by the id of the button text */
+    public const ICONS = [
+        "menu.skin" => "textures/humanoid/menu_skin",
+        "menu.cape" => "textures/humanoid/menu_cape",
+        "menu.geometry" => "textures/humanoid/menu_geometry",
+        "menu.rotation" => "textures/humanoid/menu_rotation",
+        "menu.position" => "textures/humanoid/menu_position",
+        "menu.sneak" => "textures/humanoid/menu_sneak",
+        "menu.look.on" => "textures/humanoid/menu_look",
+        "menu.look.off" => "textures/humanoid/menu_look",
+        "menu.copy" => "textures/humanoid/menu_copy",
+        "menu.remove" => "textures/humanoid/menu_remove"
+    ];
+
     private function __construct(){}
 
     public static function open(Player $player, HumanoidEntity $humanoid) : void{
         $plugin = Plugin::getInstance();
         $text = static fn(string $id, array $params = []) : string => $plugin->translate($id, $params, $player);
 
-        /** @var array<string, \Closure(Player, int) : void> $buttons */
-        $buttons = [];
-        $add = static function(string $id, PlayerAct&ClickHumanoidAct $act) use ($humanoid, $text, &$buttons) : void{
-            $buttons[$text($id)] = static function() use ($act, $humanoid) : void{
+        // An icon grid with the resource pack of the plugin, a plain button list without it
+        $form = new IconSelectForm($text("menu.title", [$humanoid->getNameTag()]), $text("menu.content"));
+        $add = static function(string $id, PlayerAct&ClickHumanoidAct $act) use ($humanoid, $text, $form) : void{
+            $form->addButton($text($id), self::ICONS[$id], static function() use ($act, $humanoid) : void{
                 if(!$humanoid->isClosed() && $act->getPlayer()->isConnected()){
                     $act->onClickHumanoid(new PlayerClickHumanoidEvent($act->getPlayer(), $humanoid));
                 }
-            };
+            });
         };
 
         $skin = $player->getSkin();
@@ -79,10 +92,6 @@ final class HumanoidMenu{
         $add("menu.remove", new RemoveHumanoidAct($player));
 
         $plugin->getFeedback()->open($player);
-        $player->sendForm(new BaseSelectForm(
-            $text("menu.title", [$humanoid->getNameTag()]),
-            $text("menu.content"),
-            $buttons
-        ));
+        $player->sendForm($form);
     }
 }

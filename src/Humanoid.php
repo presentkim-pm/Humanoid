@@ -40,6 +40,7 @@ use kim\present\lib\command\translator\ClosureMessageTranslator;
 use kim\present\lib\command\translator\MessageTranslator;
 use kim\present\lib\command\translator\MessageTranslatorHolder;
 use kim\present\libmultilingual\traits\MultilingualPluginTrait;
+use kim\present\register\resourcepack\ResourcePackRegister;
 use kim\present\utils\playsound\FeedbackPreferences;
 use kim\present\utils\playsound\FirstUseHints;
 use pocketmine\command\CommandSender;
@@ -48,6 +49,7 @@ use pocketmine\entity\EntityFactory;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
+use pocketmine\resourcepacks\ResourcePackException;
 use pocketmine\world\World;
 use function file_exists;
 use function rename;
@@ -58,6 +60,9 @@ class Humanoid extends PluginBase implements MessageTranslatorHolder{
 
     /** The ticks between the hints on the action bar, it must be shorter than the time the client shows a message */
     private const HINT_PERIOD = 20;
+
+    /** The resource pack of the plugin (resources/pack) that draws the menu as an icon grid */
+    private const RESOURCE_PACK = "pack";
 
     private static ?Humanoid $instance = null;
 
@@ -83,6 +88,7 @@ class Humanoid extends PluginBase implements MessageTranslatorHolder{
         $this->feedback = new Feedback($this->pluginConfig->feedbackSound);
         $this->migrateLangFile();
 
+        $this->registerUiPack();
         CompletionRegistry::getInstance()->activate($this);
         $this->enums = new DynamicEnums();
         $this->enums->updateGeometries($this->getServer()->getOnlinePlayers());
@@ -91,6 +97,15 @@ class Humanoid extends PluginBase implements MessageTranslatorHolder{
 
         $this->getServer()->getPluginManager()->registerEvents(new PlayerEventListener($this, $this->enums), $this);
         $this->getScheduler()->scheduleRepeatingTask(new ActHintTask($this->pluginConfig->actTimeout), self::HINT_PERIOD);
+    }
+
+    /** Sends the UI pack to the players, which is not required: without it the menu is a plain button list */
+    private function registerUiPack() : void{
+        try{
+            ResourcePackRegister::bindFromResource($this, self::RESOURCE_PACK);
+        }catch(ResourcePackException|\InvalidArgumentException $e){
+            $this->getLogger()->warning("Could not register the UI resource pack, the menu stays plain: " . $e->getMessage());
+        }
     }
 
     protected function onDisable() : void{
