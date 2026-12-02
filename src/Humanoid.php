@@ -40,6 +40,7 @@ use kim\present\lib\command\translator\ClosureMessageTranslator;
 use kim\present\lib\command\translator\MessageTranslator;
 use kim\present\lib\command\translator\MessageTranslatorHolder;
 use kim\present\libmultilingual\traits\MultilingualPluginTrait;
+use kim\present\utils\playsound\FeedbackPreferences;
 use pocketmine\command\CommandSender;
 use pocketmine\entity\EntityDataHelper;
 use pocketmine\entity\EntityFactory;
@@ -84,6 +85,7 @@ class Humanoid extends PluginBase implements MessageTranslatorHolder{
         $this->enums = new DynamicEnums();
         $this->enums->updateGeometries($this->getServer()->getOnlinePlayers());
         $this->getServer()->getCommandMap()->register($this->getName(), HumanoidCommand::setup($this, $this->enums));
+        FeedbackPreferences::registerCommand($this);
 
         $this->getServer()->getPluginManager()->registerEvents(new PlayerEventListener($this, $this->enums), $this);
         $this->getScheduler()->scheduleRepeatingTask(new ActHintTask($this->pluginConfig->actTimeout), self::HINT_PERIOD);
