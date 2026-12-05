@@ -4,7 +4,7 @@
     "name": "Humanoid UI",
     "description": "Icon grid of the Humanoid menu (JSON UI)",
     "uuid": "dfb6497c-043d-4ebc-9f78-66d1d1809b8e",
-    "version": [ 3, 1, 0 ],
+    "version": [ 3, 1, 1 ],
     "min_engine_version": [ 1, 21, 0 ]
   },
   "modules": [
@@ -12,7 +12,7 @@
       "type": "resources",
       "description": "Humanoid UI",
       "uuid": "55bc40af-438c-4748-9fe8-a4fa0052a2b5",
-      "version": [ 3, 1, 0 ]
+      "version": [ 3, 1, 1 ]
     }
   ]
 }
