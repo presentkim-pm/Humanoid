@@ -62,6 +62,7 @@ use kim\present\lib\command\parameter\Parameter;
 use pocketmine\command\CommandSender;
 use pocketmine\item\Armor;
 use pocketmine\item\Item;
+use pocketmine\permission\PermissionManager;
 use pocketmine\player\Player;
 use pocketmine\world\Position;
 use pocketmine\world\World;
@@ -107,7 +108,20 @@ final class HumanoidCommand{
         $self->addSubCommands();
         $self->addDataOverloads();
         $command->enableHelp();
+        self::addChildPermissions();
         return $command;
+    }
+
+    /**
+     * The permissions of the sub commands are children of `humanoid.cmd`, so that whoever has the permission of the
+     * command can use every sub command like before. PocketMine no longer reads `children` from plugin.yml, so they are
+     * added here.
+     */
+    private static function addChildPermissions() : void{
+        $parent = PermissionManager::getInstance()->getPermission("humanoid.cmd");
+        foreach(["add", "set", "remove", "copy", "cancel", "list", "tp"] as $child){
+            $parent?->addChild("humanoid.cmd." . $child, true);
+        }
     }
 
     private function addSubCommands() : void{

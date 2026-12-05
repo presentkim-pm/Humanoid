@@ -12,26 +12,25 @@ permissions:
   humanoid.cmd:
     description: Humanoid main command
     default: op
-    children:
-      humanoid.cmd.add:
-        description: Humanoid command - add
-        default: op
-      humanoid.cmd.set:
-        description: Humanoid command - set
-        default: op
-      humanoid.cmd.remove:
-        description: Humanoid command - remove
-        default: op
-      humanoid.cmd.copy:
-        description: Humanoid command - copy
-        default: op
-      humanoid.cmd.cancel:
-        description: Humanoid command - cancel
-        default: op
-      humanoid.cmd.list:
-        description: Humanoid command - list
-        default: op
-      humanoid.cmd.tp:
-        description: Humanoid command - tp
-        default: op
+  humanoid.cmd.add:
+    description: Humanoid command - add
+    default: op
+  humanoid.cmd.set:
+    description: Humanoid command - set
+    default: op
+  humanoid.cmd.remove:
+    description: Humanoid command - remove
+    default: op
+  humanoid.cmd.copy:
+    description: Humanoid command - copy
+    default: op
+  humanoid.cmd.cancel:
+    description: Humanoid command - cancel
+    default: op
+  humanoid.cmd.list:
+    description: Humanoid command - list
+    default: op
+  humanoid.cmd.tp:
+    description: Humanoid command - tp
+    default: op
 ...

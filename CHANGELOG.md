@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### 🐛 Fixes
+- The plugin enables on PocketMine-MP 5.51.3: `plugin.yml` no longer nests the sub command permissions under `children`
+  (they are added to `humanoid.cmd` when the command is made).
+
 ## 3.1.0 (2026-12-02)
 
 ### ✨ Features
